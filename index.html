@@ -67,10 +67,10 @@ input:focus-visible+span{outline:2px solid var(--accent);outline-offset:4px}
 <main>
 <section class="hero" aria-labelledby="title">
   <div>
-    <p class="kicker">2026 clock setting</p>
+    <p class="kicker" id="setting-year">2026 clock setting</p>
     <h1 id="title">Doomsday<br>Clock</h1>
-    <p class="lead">The Bulletin of the Atomic Scientists set the clock at 85 seconds to midnight, its closest point to midnight since the clock debuted in 1947.</p>
-    <a class="statement" href="https://thebulletin.org/doomsday-clock/2026-statement/">Read the 2026 statement ↗</a>
+    <p class="lead" id="setting-description">The Bulletin of the Atomic Scientists set the clock at 85 seconds to midnight, its closest point to midnight since the clock debuted in 1947.</p>
+    <a class="statement" href="https://thebulletin.org/doomsday-clock/">Read the Bulletin’s update ↗</a>
   </div>
   <figure class="instrument">
     <div class="dial" aria-hidden="true">
@@ -91,12 +91,7 @@ input:focus-visible+span{outline:2px solid var(--accent);outline-offset:4px}
   <form id="history-form" hidden>
     <fieldset>
       <legend>Choose a year to move the clock</legend>
-      <div class="years">
-        <label><input type="radio" name="year" value="1947"><span>1947</span></label>
-        <label><input type="radio" name="year" value="1991"><span>1991</span></label>
-        <label><input type="radio" name="year" value="2025"><span>2025</span></label>
-        <label><input type="radio" name="year" value="2026" checked><span>2026</span></label>
-      </div>
+      <div class="years" id="years"></div>
     </fieldset>
     <p class="summary" id="summary" aria-live="polite"></p>
   </form>
@@ -111,27 +106,82 @@ input:focus-visible+span{outline:2px solid var(--accent);outline-offset:4px}
 <footer><span>Independent visualization</span><a href="https://thebulletin.org/doomsday-clock/">Source · Bulletin of the Atomic Scientists ↗</a></footer>
 </div>
 <script>
-const settings = {
-  1947: { seconds: 420, date: '1947', summary: 'The clock debuted at seven minutes to midnight as an illustration on the Bulletin’s cover.' },
-  1991: { seconds: 1020, date: '1991', summary: 'At the end of the Cold War, the clock moved to 17 minutes to midnight, its farthest setting from midnight.' },
-  2025: { seconds: 89, date: '2025', summary: 'The Bulletin moved the clock one second closer to midnight.' },
-  2026: { seconds: 85, date: 'January 27, 2026', summary: 'The Bulletin moved the clock four seconds closer to midnight.' }
-};
 const form = document.querySelector('#history-form');
-function showSetting() {
-  const setting = settings[form.elements.year.value];
-  const useMinutes = setting.seconds % 60 === 0;
-  document.querySelector('#value').textContent = useMinutes ? setting.seconds / 60 : setting.seconds;
-  document.querySelector('#unit').textContent = useMinutes ? 'Minutes to midnight' : 'Seconds to midnight';
-  document.querySelector('#date').textContent = setting.date;
-  const reading = useMinutes ? (setting.seconds / 60) + ' minutes' : setting.seconds + ' seconds';
-  document.querySelector('#summary').textContent = reading + ' to midnight. ' + setting.summary;
-  document.querySelector('#hand').style.setProperty('--angle', (setting.seconds / -10) + 'deg');
+const years = document.querySelector('#years');
+const fallback = { date: '2026-01-27', seconds: 85 };
+let settings = [fallback];
+
+function reading(setting) {
+  const minutes = setting.seconds % 60 === 0;
+  return {
+    value: minutes ? setting.seconds / 60 : setting.seconds,
+    unit: minutes ? 'Minutes to midnight' : 'Seconds to midnight'
+  };
 }
-form.addEventListener('change', showSetting);
-window.addEventListener('pageshow', showSetting);
-showSetting();
-form.hidden = false;
+
+function showSetting(setting) {
+  const { value, unit } = reading(setting);
+  document.querySelector('#value').textContent = value;
+  document.querySelector('#unit').textContent = unit;
+  document.querySelector('#date').textContent = setting.date.length === 4
+    ? setting.date
+    : new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(setting.date));
+  document.querySelector('#summary').textContent = [
+    value + ' ' + unit.toLowerCase() + '.', setting.summary
+  ].filter(Boolean).join(' ');
+  document.querySelector('#hand').style.setProperty('--angle', (-setting.seconds / 10) + 'deg');
+}
+
+function renderClock() {
+  const latest = settings.at(-1);
+  const { value, unit } = reading(latest);
+  const year = latest.date.slice(0, 4);
+  document.title = 'Doomsday Clock — ' + value + ' ' + unit;
+  document.querySelector('#setting-year').textContent = year + ' clock setting';
+  document.querySelector('#setting-description').textContent =
+    'The Bulletin of the Atomic Scientists set the clock at ' + value + ' ' + unit.toLowerCase() + '.';
+  const counts = new Map();
+  settings.forEach(({ date }) => {
+    const year = date.slice(0, 4);
+    counts.set(year, (counts.get(year) ?? 0) + 1);
+  });
+  years.replaceChildren(...settings.map((setting, index) => {
+    const label = document.createElement('label');
+    const option = document.createElement('input');
+    option.type = 'radio';
+    option.name = 'year';
+    option.value = index;
+    option.checked = setting === latest;
+    const caption = document.createElement('span');
+    const year = setting.date.slice(0, 4);
+    caption.textContent = counts.get(year) > 1 ? setting.date : year;
+    label.append(option, caption);
+    return label;
+  }));
+  showSetting(latest);
+  form.hidden = false;
+}
+
+form.addEventListener('change', () => showSetting(settings[form.elements.year.value]));
+
+async function loadSettings() {
+  try {
+    const response = await fetch('./clock.json', { cache: 'no-cache' });
+    if (!response.ok) return;
+    const data = await response.json();
+    if (!Array.isArray(data) || !data.length || !data.every(setting =>
+      setting && typeof setting.date === 'string' &&
+      /^\d{4}(-\d{2}-\d{2})?$/.test(setting.date) &&
+      Number.isInteger(setting.seconds) && setting.seconds > 0 && setting.seconds < 3600 &&
+      Number.isFinite(Date.parse(setting.date))
+    )) return;
+    settings = data.sort((a, b) => a.date.localeCompare(b.date));
+    renderClock();
+  } catch (error) {
+    console.warn('Could not load clock history.', error);
+  }
+}
+loadSettings();
 </script>
 </body>
 </html>
