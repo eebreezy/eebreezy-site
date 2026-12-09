@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Explore the Doomsday Clock and compare historical settings from the Bulletin of the Atomic Scientists.">
+<meta name="theme-color" content="#151312">
+<title>Doomsday Clock — 85 Seconds to Midnight</title>
+<style>
+:root{color-scheme:dark;--bg:#151312;--ink:#f4ebe1;--muted:#bdb0a5;--line:#463b35;--accent:#ff775f;--mono:"Courier New",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 system-ui,sans-serif}
+a{color:inherit;text-underline-offset:.26em}
+a:hover{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:5px}
+.wrap{width:min(1160px,calc(100% - 3rem));margin:auto}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.25rem 0;font: .78rem/1.5 var(--mono);letter-spacing:.06em}
+header{border-bottom:1px solid var(--line)}
+footer{border-top:1px solid var(--line);color:var(--muted)}
+nav{display:flex;gap:1.3rem;flex-wrap:wrap}
+.brand{font-weight:bold}
+.brand::before{content:"";display:inline-block;width:.55em;height:.55em;border-radius:50%;background:var(--accent);margin-right:.7em;vertical-align:.12em}
+.hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(2rem,6vw,6rem);padding:clamp(3rem,8vw,7rem) 0}
+.kicker,.unit,.date,legend{font:700 .76rem/1.5 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.kicker{color:var(--accent)}
+h1,h2,p{margin:0}
+h1,h2,.digits{font-family:Georgia,serif;font-weight:400}
+h1{font-size:clamp(3rem,7vw,6.6rem);line-height:.91;letter-spacing:-.065em;margin:1rem 0 1.35rem}
+.lead,.about p{color:var(--muted);max-width:41ch}
+.statement{display:inline-block;margin-top:1.5rem;padding:.65rem .95rem;background:var(--ink);color:var(--bg);font-size:.86rem;font-weight:700;text-decoration:none}
+.statement:hover{background:var(--accent);color:var(--bg)}
+.instrument{padding:clamp(1rem,3.2vw,2.3rem);border:1px solid var(--line);background:radial-gradient(ellipse at 50% 40%,#32201d 0%,#1d1716 58%,#191615 100%);text-align:center;margin:0}
+.dial{position:relative;width:min(100%,350px);aspect-ratio:1;margin:.3rem auto 1.2rem;border:1px solid #6b4b42;border-radius:50%;background:radial-gradient(circle,#251a18 0 57%,transparent 58%);box-shadow:inset 0 0 45px #130d0c}
+.ticks{position:absolute;inset:4%;border-radius:50%;background:repeating-conic-gradient(from -.28deg,#9f7b70 0deg .56deg,transparent .56deg 6deg);mask:radial-gradient(transparent 0 65%,#000 65.4% 70%,transparent 70.5%)}
+.number{position:absolute;color:var(--muted);font: .78rem var(--mono);transform:translate(-50%,-50%)}
+.twelve{top:15%;left:50%;color:var(--accent)}.three{top:50%;left:85%}.six{top:85%;left:50%}.nine{top:50%;left:15%}
+.hand{position:absolute;inset:0;transform:rotate(var(--angle,-8.5deg));transition:transform .65s cubic-bezier(.2,.8,.3,1);animation:arrive .9s ease-out}
+.hand::after{content:"";position:absolute;bottom:45%;left:calc(50% - 2px);width:4px;height:43%;border-radius:4px;background:var(--accent);box-shadow:0 0 16px #ff775f77}
+.hub{position:absolute;top:50%;left:50%;width:13px;height:13px;border-radius:50%;background:var(--accent);transform:translate(-50%,-50%)}
+@keyframes arrive{from{transform:rotate(-55deg)}}
+.digits{display:block;color:var(--accent);font-size:clamp(3.6rem,8vw,6rem);line-height:.9;font-variant-numeric:lining-nums tabular-nums}
+.unit{display:block;margin-top:.7rem}
+.date{display:block;margin-top:.7rem;color:var(--muted);font-weight:400}
+section.panel{border-top:1px solid var(--line);padding:2.4rem 0 3rem;scroll-margin-top:1rem}
+h2{font-size:clamp(2rem,4vw,3.2rem);line-height:1.1;letter-spacing:-.035em;margin-bottom:.8rem}
+fieldset{border:0;padding:0;margin:1.25rem 0 0;min-width:0}
+legend{color:var(--muted);margin-bottom:.65rem;padding:0}
+.years{display:flex;flex-wrap:wrap;gap:.55rem}
+label{position:relative}
+label input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+label span{display:block;border:1px solid var(--line);padding:.6rem 1rem;font: .9rem/1.5 var(--mono)}
+label:hover span{border-color:var(--accent)}
+input:checked+span{color:var(--bg);background:var(--accent);border-color:var(--accent);font-weight:bold}
+input:focus-visible+span{outline:2px solid var(--accent);outline-offset:4px}
+.summary{margin-top:1rem;color:var(--muted);max-width:65ch}
+.about p{max-width:65ch;margin-bottom:1rem}
+@media(max-width:690px){.wrap{width:calc(100% - 2rem)}.hero{grid-template-columns:1fr;gap:2rem}.instrument{padding:1.25rem}.dial{width:min(100%,285px)}header,footer{align-items:flex-start}nav{gap:.75rem}}
+@media(prefers-reduced-motion:reduce){.hand{animation:none;transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <span class="brand">DOOMSDAY CLOCK</span>
+  <nav aria-label="Page"><a href="#history">History</a><a href="#about">About</a></nav>
+</header>
+<main>
+<section class="hero" aria-labelledby="title">
+  <div>
+    <p class="kicker">2026 clock setting</p>
+    <h1 id="title">Doomsday<br>Clock</h1>
+    <p class="lead">The Bulletin of the Atomic Scientists set the clock at 85 seconds to midnight, its closest point to midnight since the clock debuted in 1947.</p>
+    <a class="statement" href="https://thebulletin.org/doomsday-clock/2026-statement/">Read the 2026 statement ↗</a>
+  </div>
+  <figure class="instrument">
+    <div class="dial" aria-hidden="true">
+      <div class="ticks"></div>
+      <span class="number twelve">12</span><span class="number three">3</span>
+      <span class="number six">6</span><span class="number nine">9</span>
+      <div class="hand" id="hand"></div><div class="hub"></div>
+    </div>
+    <figcaption aria-live="polite" aria-atomic="true">
+      <span class="digits" id="value">85</span>
+      <span class="unit" id="unit">Seconds to midnight</span>
+      <span class="date" id="date">January 27, 2026</span>
+    </figcaption>
+  </figure>
+</section>
+<section class="panel" id="history" aria-labelledby="history-title">
+  <h2 id="history-title">Clock history</h2>
+  <form id="history-form" hidden>
+    <fieldset>
+      <legend>Choose a year to move the clock</legend>
+      <div class="years">
+        <label><input type="radio" name="year" value="1947"><span>1947</span></label>
+        <label><input type="radio" name="year" value="1991"><span>1991</span></label>
+        <label><input type="radio" name="year" value="2025"><span>2025</span></label>
+        <label><input type="radio" name="year" value="2026" checked><span>2026</span></label>
+      </div>
+    </fieldset>
+    <p class="summary" id="summary" aria-live="polite"></p>
+  </form>
+  <p><a href="https://thebulletin.org/doomsday-clock/timeline/">Explore the full clock timeline ↗</a></p>
+</section>
+<section class="panel about" id="about" aria-labelledby="about-title">
+  <h2 id="about-title">What does midnight mean?</h2>
+  <p>Midnight represents a human-made global catastrophe. The Bulletin uses the clock as a visual metaphor for risks such as nuclear war, climate change and the misuse of emerging technologies.</p>
+  <p>The clock moves when the Bulletin announces a new setting. Each reading represents the board’s assessment at that time.</p>
+</section>
+</main>
+<footer><span>Independent visualization</span><a href="https://thebulletin.org/doomsday-clock/">Source · Bulletin of the Atomic Scientists ↗</a></footer>
+</div>
+<script>
+const settings = {
+  1947: { seconds: 420, date: '1947', summary: 'The clock debuted at seven minutes to midnight as an illustration on the Bulletin’s cover.' },
+  1991: { seconds: 1020, date: '1991', summary: 'At the end of the Cold War, the clock moved to 17 minutes to midnight, its farthest setting from midnight.' },
+  2025: { seconds: 89, date: '2025', summary: 'The Bulletin moved the clock one second closer to midnight.' },
+  2026: { seconds: 85, date: 'January 27, 2026', summary: 'The Bulletin moved the clock four seconds closer to midnight.' }
+};
+const form = document.querySelector('#history-form');
+function showSetting() {
+  const setting = settings[form.elements.year.value];
+  const useMinutes = setting.seconds % 60 === 0;
+  document.querySelector('#value').textContent = useMinutes ? setting.seconds / 60 : setting.seconds;
+  document.querySelector('#unit').textContent = useMinutes ? 'Minutes to midnight' : 'Seconds to midnight';
+  document.querySelector('#date').textContent = setting.date;
+  const reading = useMinutes ? (setting.seconds / 60) + ' minutes' : setting.seconds + ' seconds';
+  document.querySelector('#summary').textContent = reading + ' to midnight. ' + setting.summary;
+  document.querySelector('#hand').style.setProperty('--angle', (setting.seconds / -10) + 'deg');
+}
+form.addEventListener('change', showSetting);
+window.addEventListener('pageshow', showSetting);
+showSetting();
+form.hidden = false;
+</script>
+</body>
+</html>
