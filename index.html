@@ -56,13 +56,24 @@ input:focus-visible+span{outline:2px solid var(--accent);outline-offset:4px}
 .about p{max-width:65ch;margin-bottom:1rem}
 @media(max-width:690px){.wrap{width:calc(100% - 2rem)}.hero{grid-template-columns:1fr;gap:2rem}.instrument{padding:1.25rem}.dial{width:min(100%,285px)}header,footer{align-items:flex-start}nav{gap:.75rem}}
 @media(prefers-reduced-motion:reduce){.hand{animation:none;transition:none}}
+
+.population-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;margin:1.2rem 0}
+.population-card{padding:clamp(.85rem,3vw,1.6rem);border:1px solid var(--line);background:#1d1816}
+.population-card dt{font:700 .8rem/1.5 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.population-card dd{margin:.35rem 0 0}
+.population-count{display:block;font:400 clamp(1.55rem,5vw,3.8rem)/1 Georgia,serif;font-variant-numeric:lining-nums tabular-nums}
+.population-card:first-child .population-count{color:#cfdfb2}
+.population-card:last-child .population-count{color:var(--accent)}
+.population-rate,.population-note{color:var(--muted);font-size:.86rem}
+.population-pause{margin-top:1rem;padding:.4rem .7rem;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;cursor:pointer}
+.population-pause:hover{border-color:var(--accent)}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
   <span class="brand">DOOMSDAY CLOCK</span>
-  <nav aria-label="Page"><a href="#history">History</a><a href="#about">About</a></nav>
+  <nav aria-label="Page"><a href="#world-today">World today</a><a href="#history">History</a><a href="#about">About</a></nav>
 </header>
 <main>
 <section class="hero" aria-labelledby="title">
@@ -86,6 +97,26 @@ input:focus-visible+span{outline:2px solid var(--accent);outline-offset:4px}
     </figcaption>
   </figure>
 </section>
+<!-- World births and deaths -->
+<section class="panel" id="world-today" aria-labelledby="world-today-title">
+  <p class="kicker">Worldwide estimates</p>
+  <h2 id="world-today-title">Births and deaths today</h2>
+  <dl class="population-grid">
+    <div class="population-card">
+      <dt>Births today</dt>
+      <dd><span class="population-count" id="world-births">—</span><span class="population-rate" id="world-birth-rate"></span></dd>
+    </div>
+    <div class="population-card">
+      <dt>Deaths today</dt>
+      <dd><span class="population-count" id="world-deaths">—</span><span class="population-rate" id="world-death-rate"></span></dd>
+    </div>
+  </dl>
+  <p class="population-note">Estimated counts update every second and reset at midnight UTC. Each counter applies the 2026 average rate to the time elapsed today. Individual events are modeled from annual projections.</p>
+  <p class="population-note"><a href="https://population.un.org/wpp/">Source · UN World Population Prospects 2024 ↗</a></p>
+  <button class="population-pause" id="population-pause" type="button" hidden>Pause counters</button>
+  <noscript><p class="population-note">Enable JavaScript to display the counters.</p></noscript>
+</section>
+<!-- End world births and deaths -->
 <section class="panel" id="history" aria-labelledby="history-title">
   <h2 id="history-title">Clock history</h2>
   <form id="history-form" hidden>
@@ -182,6 +213,56 @@ async function loadSettings() {
   }
 }
 loadSettings();
+</script>
+<script>
+(() => {
+  // Rounded 2026 annual totals from the UN medium projection.
+  const secondsPerDay = 86400;
+  const rates = [
+    { total: 132500000, countId: 'world-births', rateId: 'world-birth-rate' },
+    { total: 63600000, countId: 'world-deaths', rateId: 'world-death-rate' }
+  ].map(({ total, countId, rateId }) => ({
+    perSecond: total / (365 * secondsPerDay),
+    count: document.getElementById(countId),
+    rate: document.getElementById(rateId)
+  }));
+  const wholeNumber = new Intl.NumberFormat('en-US');
+  const decimal = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const toggle = document.getElementById('population-pause');
+  let interval = null;
+
+  function update() {
+    const now = new Date();
+    const midnight = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+    const elapsedSeconds = (now.getTime() - midnight) / 1000;
+    for (const { perSecond, count } of rates) {
+      count.textContent = wholeNumber.format(Math.floor(elapsedSeconds * perSecond));
+    }
+  }
+
+  for (const { perSecond, rate } of rates) {
+    rate.textContent = '≈ ' + decimal.format(perSecond) + ' per second';
+  }
+
+  function resume() {
+    update();
+    interval = window.setInterval(update, 1000);
+    toggle.textContent = 'Pause counters';
+  }
+
+  toggle.addEventListener('click', () => {
+    if (interval === null) {
+      resume();
+      return;
+    }
+    window.clearInterval(interval);
+    interval = null;
+    toggle.textContent = 'Resume counters';
+  });
+
+  toggle.hidden = false;
+  resume();
+})();
 </script>
 </body>
 </html>
